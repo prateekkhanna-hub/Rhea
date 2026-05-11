@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission Control</title>
+    <!-- Confetti Library for Dopamine Hits -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --primary: #4A90E2;
+            --success: #2ECC71;
+            --text-main: #333333;
+            --text-muted: #777777;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .dashboard {
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+        .bank-wrapper {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            display: inline-block;
+            border: 2px solid var(--success);
+        }
+        .bank-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+        .bank-amount {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--success);
+            margin: 0;
+        }
+        .task-card {
+            background: var(--card-bg);
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .category-badge {
+            background: #eef2f5;
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        .task-desc {
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 15px;
+        }
+        .task-rules {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            background: #fdfdfd;
+            padding: 15px;
+            border-left: 4px solid var(--primary);
+            text-align: left;
+        }
+        .btn-done {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.3s;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.4);
+            width: 100%;
+        }
+        .btn-done:hover {
+            background: #357abd;
+            transform: translateY(-2px);
+        }
+        .btn-done:active {
+            transform: translateY(2px);
+        }
+        .progress-text {
+            margin-top: 20px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        .completion-screen {
+            display: none;
+            text-align: center;
+        }
+        .completion-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard" id="mainDashboard">
+        <div class="bank-wrapper">
+            <div class="bank-title">Current Earnings</div>
+            <div class="bank-amount" id="bankAmount">$0</div>
+        </div>
+
+        <div class="task-card" id="taskCard">
+            <div class="category-badge" id="categoryBadge">Phase 1: Animal Farm</div>
+            <div class="task-desc" id="taskDesc">Loading task...</div>
+            <div class="task-rules" id="taskRules">Loading rules...</div>
+            <button class="btn-done" id="doneBtn" onclick="markDone()">Complete Task & Collect $5</button>
+            <div class="progress-text" id="progressText">Task 1 of 37</div>
+        </div>
+    </div>
+
+    <div class="dashboard completion-screen" id="completionScreen">
+        <div class="completion-icon">🏆</div>
+        <h1 style="font-size: 40px; margin-bottom: 10px;">Contract Complete!</h1>
+        <p style="font-size: 20px; color: var(--text-muted); margin-bottom: 30px;">Future doctor in the making. You crushed this entire syllabus.</p>
+        <div class="bank-wrapper" style="transform: scale(1.2); margin-top: 20px;">
+            <div class="bank-title">Final Payout</div>
+            <div class="bank-amount">$185</div>
+        </div>
+    </div>
+
+    <script>
+        // The Master Task List
+        const tasks = [
+            // PHASE 1
+            { cat: "Animal Farm", desc: "Listen to Audiobook (0:00 - 0:20)", rule: "Action: Write a 1-sentence summary on a sticky note to earn your reward." },
+            { cat: "Animal Farm", desc: "Listen to Audiobook (0:20 - 0:40)", rule: "Action: Write a 1-sentence summary on a sticky note." },
+            { cat: "Animal Farm", desc: "Listen to Audiobook (0:40 - 1:00)", rule: "Action: Write a 1-sentence summary on a sticky note." },
+            { cat: "Animal Farm", desc: "Listen to Audiobook (1:00 - 1:20)", rule: "Action: Write a 1-sentence summary on a sticky note." },
+            { cat: "Animal Farm", desc: "Listen to Audiobook (1:20 - 1:40)", rule: "Action: Write a 1-sentence summary on a sticky note." },
+            { cat: "Animal Farm", desc: "Listen to Audiobook (1:40 - 2:00)", rule: "Action: Write a 1-sentence summary on a sticky note." },
+            { cat: "Animal Farm", desc: "Listen to Audiobook (2:00 - 2:20)", rule: "Action: Write a 1-sentence summary on a sticky note." },
+            { cat: "Animal Farm", desc: "Listen to Audiobook (2:20 - 2:40)", rule: "Action: Write a 1-sentence summary on a sticky note." },
+            { cat: "Animal Farm", desc: "Listen to Audiobook (2:40 - Finish)", rule: "Action: Write the final 1-sentence summary." },
+            { cat: "Animal Farm", desc: "Write: Warmup Paragraph 1", rule: "Action: Just one paragraph. Stop when the 20 minutes is up." },
+            { cat: "Animal Farm", desc: "Write: Warmup Paragraph 2", rule: "Action: Just one paragraph. Stop when the timer rings." },
+            { cat: "Animal Farm", desc: "Write: AF Synthesis", rule: "Action: Write 1 paragraph." },
+            { cat: "Animal Farm", desc: "Write: Evidence and Analysis", rule: "Action: Write 1 paragraph." },
+            { cat: "Animal Farm", desc: "Write: Grammar & Mechanics", rule: "Action: Write 1 paragraph. Animal Farm is completely done!" },
+            
+            // PHASE 2
+            { cat: "Julius Caesar", desc: "Listen to Act 1 (First 20 mins)", rule: "Action: Jot down one character motivation or confusing phrase." },
+            { cat: "Julius Caesar", desc: "Listen to Audio (Next 20 mins)", rule: "Action: Jot down one character motivation or confusing phrase." },
+            { cat: "Julius Caesar", desc: "Listen to Audio (Next 20 mins)", rule: "Action: Jot down one character motivation or confusing phrase." },
+            { cat: "Julius Caesar", desc: "Listen to Audio (Next 20 mins)", rule: "Action: Jot down one character motivation or confusing phrase." },
+            { cat: "Julius Caesar", desc: "Listen to Audio (Next 20 mins)", rule: "Action: Jot down one character motivation or confusing phrase." },
+            { cat: "Julius Caesar", desc: "Listen to Audio (Next 20 mins)", rule: "Action: Jot down one character motivation or confusing phrase." },
+            { cat: "Julius Caesar", desc: "Listen to Audio (Final 20 mins)", rule: "Action: Final note. You are ready to write!" },
+            { cat: "Julius Caesar", desc: "Essay: Outline", rule: "Action: Write down the Thesis and 3 main bullet points." },
+            { cat: "Julius Caesar", desc: "Essay: Introduction", rule: "Action: Write the intro paragraph." },
+            { cat: "Julius Caesar", desc: "Essay: Body Paragraph 1", rule: "Action: Write just one body paragraph." },
+            { cat: "Julius Caesar", desc: "Essay: Body Paragraph 2", rule: "Action: Write just one body paragraph." },
+            { cat: "Julius Caesar", desc: "Essay: Body Paragraph 3", rule: "Action: Write just one body paragraph." },
+            { cat: "Julius Caesar", desc: "Essay: Conclusion & Proofread", rule: "Action: Wrap it up. Julius Caesar is completely done!" },
+
+            // PHASE 3
+            { cat: "1984", desc: "Read/Watch Part 1 Summary", rule: "Action: Watch or read a summary. Take 1 observation note." },
+            { cat: "1984", desc: "Read/Watch Part 2 Summary", rule: "Action: Take 1 observation note." },
+            { cat: "1984", desc: "Read/Watch Part 3 & Themes Summary", rule: "Action: Take 1 observation note. Reading is entirely done!" },
+            { cat: "1984", desc: "Write: Anticipation Guide", rule: "Action: Answer the 5 questions." },
+            { cat: "1984", desc: "Write: Atmosphere Warmup (Part 1)", rule: "Action: Write Paragraph 1." },
+            { cat: "1984", desc: "Write: Atmosphere Warmup (Part 2)", rule: "Action: Write Paragraph 2." },
+            { cat: "1984", desc: "Write: Atmosphere Warmup (Part 3)", rule: "Action: Write Paragraph 3." },
+            { cat: "1984", desc: "Write: Journal Entry (Intro)", rule: "Action: Write Paragraph 1." },
+            { cat: "1984", desc: "Write: Journal Entry (Body)", rule: "Action: Write Paragraph 2." },
+            { cat: "1984", desc: "Write: Journal Entry (Conclusion)", rule: "Action: Write the final paragraph and proofread. YOU ARE DONE." }
+        ];
+
+        let currentIndex = 0;
+        let bank = 0;
+
+        // Load progress from local storage so it doesn't reset on refresh
+        function loadProgress() {
+            const savedIndex = localStorage.getItem('taskTrackerIndex');
+            const savedBank = localStorage.getItem('taskTrackerBank');
+            
+            if (savedIndex !== null) currentIndex = parseInt(savedIndex);
+            if (savedBank !== null) bank = parseInt(savedBank);
+        }
+
+        // Save progress
+        function saveProgress() {
+            localStorage.setItem('taskTrackerIndex', currentIndex);
+            localStorage.setItem('taskTrackerBank', bank);
+        }
+
+        // Update the UI
+        function renderUI() {
+            document.getElementById('bankAmount').innerText = `$${bank}`;
+
+            if (currentIndex >= tasks.length) {
+                document.getElementById('mainDashboard').style.display = 'none';
+                document.getElementById('completionScreen').style.display = 'block';
+                fireHugeConfetti();
+                return;
+            }
+
+            const currentTask = tasks[currentIndex];
+            document.getElementById('categoryBadge').innerText = currentTask.cat;
+            document.getElementById('taskDesc').innerText = currentTask.desc;
+            document.getElementById('taskRules').innerText = currentTask.rule;
+            document.getElementById('progressText').innerText = `Task ${currentIndex + 1} of ${tasks.length}`;
+        }
+
+        // Fire Confetti Animation
+        function fireConfetti() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#4A90E2', '#2ECC71', '#F5A623']
+            });
+        }
+
+        function fireHugeConfetti() {
+            var duration = 3 * 1000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#4A90E2', '#2ECC71', '#F5A623']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#4A90E2', '#2ECC71', '#F5A623']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        // Mark task done
+        function markDone() {
+            fireConfetti();
+            bank += 5;
+            currentIndex++;
+            saveProgress();
+            
+            // Brief pause so she can see the confetti before the next task loads
+            document.getElementById('doneBtn').disabled = true;
+            document.getElementById('doneBtn').innerText = "Awesome job! Loading next...";
+            
+            setTimeout(() => {
+                document.getElementById('doneBtn').disabled = false;
+                document.getElementById('doneBtn').innerText = "Complete Task & Collect $5";
+                
+                // Motivation break reminder every 4 tasks
+                if (currentIndex % 4 === 0 && currentIndex < tasks.length) {
+                    alert("Great focus! Take a quick 5-minute brain break. Stretch, get some water, or practice a Japanese vocab word before you start the next timer.");
+                }
+                
+                renderUI();
+            }, 1500);
+        }
+
+        // Initialize App
+        loadProgress();
+        renderUI();
+    </script>
+</body>
+</html>
