@@ -230,7 +230,7 @@
             document.getElementById('categoryBadge').innerText = currentTask.cat;
             document.getElementById('taskDesc').innerText = currentTask.desc;
             document.getElementById('taskRules').innerText = currentTask.rule;
-            document.getElementById('progressText').innerText = `Task ${currentIndex + 1} of ${tasks.length}`;
+            document.getElementById('progressText').innerText = `🟢 Active Mission`;
         }
 
         // Fire Confetti Animation
