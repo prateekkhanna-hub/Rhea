@@ -111,7 +111,8 @@
         .progress-text {
             margin-top: 20px;
             font-size: 14px;
-            color: var(--text-muted);
+            font-weight: bold;
+            color: var(--success);
         }
         .completion-screen {
             display: none;
@@ -136,7 +137,7 @@
             <div class="task-desc" id="taskDesc">Loading task...</div>
             <div class="task-rules" id="taskRules">Loading rules...</div>
             <button class="btn-done" id="doneBtn" onclick="markDone()">Complete Task & Collect $5</button>
-            <div class="progress-text" id="progressText">Task 1 of 37</div>
+            <div class="progress-text" id="progressText">🟢 Active Mission</div>
         </div>
     </div>
 
@@ -230,6 +231,8 @@
             document.getElementById('categoryBadge').innerText = currentTask.cat;
             document.getElementById('taskDesc').innerText = currentTask.desc;
             document.getElementById('taskRules').innerText = currentTask.rule;
+            
+            // Replaced the X of 37 text with a static message
             document.getElementById('progressText').innerText = `🟢 Active Mission`;
         }
 
